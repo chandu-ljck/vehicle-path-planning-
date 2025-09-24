@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚗 Vehicle Intelligence Path Planning System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 255, 0.05));
+            border-radius: 20px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 0 0 30px #00ffff;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #66d9ff;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .control-panel {
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.15), rgba(0, 255, 255, 0.05));
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .control-panel:hover::before {
+            left: 100%;
+        }
+
+        .control-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.4);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #00ffff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .panel-title i {
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #66d9ff;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            color: #00ffff;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            border-color: #66d9ff;
+            background: rgba(0, 20, 40, 0.9);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 25px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            color: white;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #2196F3, #42A5F5);
+            color: white;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #FF9800, #FFB74D);
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #F44336, #EF5350);
+            color: white;
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.4);
+        }
+
+        #scene-container {
+            width: 100%;
+            height: 700px;
+            border: 3px solid #00ffff;
+            border-radius: 20px;
+            background: radial-gradient(ellipse at center, #001122 0%, #000511 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 0 50px rgba(0, 255, 255, 0.3),
+                inset 0 0 100px rgba(0, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+            color: #00ffff;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(0, 255, 255, 0.3);
+            border-top: 4px solid #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        .loading-text {
+            font-size: 1.3rem;
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 255, 0.05));
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .status-item:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .status-label {
+            color: #66d9ff;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .status-value {
+            color: #00ffff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .obstacle-count {
+            background: linear-gradient(45deg, rgba(255, 170, 0, 0.2), rgba(255, 170, 0, 0.1));
+            border: 1px solid #ffaa00;
+            color: #ffaa00;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff; }
+            50% { text-shadow: 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .header h1 { font-size: 2rem; }
+            .controls-grid { grid-template-columns: 1fr; }
+            #scene-container { height: 500px; }
+            .status-dashboard { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-car"></i> Vehicle Intelligence Path Planning System</h1>
+            <p class="subtitle">RRT Algorithm Integration for Karnataka Route Optimization</p>
+        </div>
+        
+        <div class="controls-grid">
+            <div class="control-panel">
+                <div class="panel-title">
+                    <i class="fas fa-map-marked-alt"></i>
+                    Route Selection
+                </div>
+                <div class="input-group">
+                    <label for="startCity"><i class="fas fa-play"></i> Start Location:</label>
+                    <select id="startCity">
+                        <option value="Bengaluru">🏙️ Bengaluru</option>
+                        <option value="Mysuru">🏛️ Mysuru</option>
+                        <option value="Hubballi">🌆 Hubballi</option>
+                        <option value="Mangaluru">🌊 Mangaluru</option>
+                        <option value="Belagavi">⛰️ Belagavi</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="goalCity"><i class="fas fa-flag-checkered"></i> Goal Location:</label>
+                    <select id="goalCity">
+                        <option value="Mysuru">🏛️ Mysuru</option>
+                        <option value="Bengaluru">🏙️ Bengaluru</option>
+                        <option value="Hubballi">🌆 Hubballi</option>
+                        <option value="Mangaluru">🌊 Mangaluru</option>
+                        <option value="Belagavi">⛰️ Belagavi</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="panel-title">
+                    <i class="fas fa-tools"></i>
+                    Environment Controls
+                </div>
+                <button id="addRandomObstacle" class="btn btn-warning">
+                    <i class="fas fa-plus"></i> Add Random Obstacle
+                </button>
+                <button id="addConstruction" class="btn btn-warning">
+                    <i class="fas fa-hard-hat"></i> Add Construction Zone
+                </button>
+                <button id="resetObstacles" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Reset Environment
+                </button>
+                <div class="obstacle-count">Obstacles: 0</div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="panel-title">
+                    <i class="fas fa-cogs"></i>
+                    RRT Parameters
+                </div>
+                <div class="input-group">
+                    <label for="stepSize"><i class="fas fa-ruler"></i> Step Size (pixels):</label>
+                    <input type="number" id="stepSize" value="15" min="5" max="50">
+                </div>
+                <div class="input-group">
+                    <label for="maxIterations"><i class="fas fa-infinity"></i> Max Iterations:</label>
+                    <input type="number" id="maxIterations" value="5000" min="1000" max="10000">
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="panel-title">
+                    <i class="fas fa-play-circle"></i>
+                    Simulation Control
+                </div>
+                <button id="findPath" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Find Optimal Path
+                </button>
+                <button id="startSimulation" class="btn btn-secondary">
+                    <i class="fas fa-play"></i> Start Simulation
+                </button>
+                <button id="pauseSimulation" class="btn btn-secondary">
+                    <i class="fas fa-pause"></i> Pause Simulation
+                </button>
+            </div>
+        </div>
+        
+        <div id="scene-container">
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">Calculating optimal path using RRT algorithm...</div>
+            </div>
+        </div>
+        
+        <div class="status-dashboard">
+            <div class="status-item">
+                <span class="status-label"><i class="fas fa-route"></i> Path Distance:</span>
+                <span class="status-value distance-display">0.00 units</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label"><i class="fas fa-microchip"></i> Algorithm:</span>
+                <span class="status-value" id="algorithmStatus">RRT</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label"><i class="fas fa-car"></i> Vehicle Status:</span>
+                <span class="status-value" id="vehicleStatus">Ready</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label"><i class="fas fa-exclamation-triangle"></i> Obstacle Detection:</span>
+                <span class="status-value" id="obstacleStatus">None</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label"><i class="fas fa-traffic-light"></i> Traffic Signal:</span>
+                <span class="status-value" id="trafficStatus">Clear</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label"><i class="fas fa-brain"></i> Path Planning:</span>
+                <span class="status-value" id="pathStatus">Idle</span>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
